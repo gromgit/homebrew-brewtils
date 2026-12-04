@@ -44,7 +44,8 @@ export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${HOME}/.cache}"
 
 # fatal: Report fatal error
 # USAGE: fatal <msg> ...
-fatal() {
+fatal()
+{
   local opts=()
   while [[ $1 == "-"* ]]
   do
@@ -58,7 +59,8 @@ fatal() {
 
 # error: Report error
 # USAGE: error <msg> ...
-error() {
+error()
+{
   local opts=()
   while [[ $1 == "-"* ]]
   do
@@ -70,7 +72,8 @@ error() {
 
 # warn: Report warning
 # USAGE: warn <msg> ...
-warn() {
+warn()
+{
   local opts=()
   while [[ $1 == "-"* ]]
   do
@@ -82,7 +85,8 @@ warn() {
 
 # info: Informational message
 # USAGE: info <msg> ...
-info() {
+info()
+{
   local opts=()
   while [[ $1 == "-"* ]]
   do
@@ -94,7 +98,8 @@ info() {
 
 # need_progs: Checks for command dependencies
 # USAGE: need_progs <cmd> ...
-need_progs() {
+need_progs()
+{
   local missing=()
   local i
   for i in "$@"
@@ -109,14 +114,16 @@ need_progs() {
 
 # dedup_list: deduplicate list of items
 # USAGE: readarray -t arr < <(dedup_list "${arr[@]}")
-dedup_list() {
+dedup_list()
+{
   printf '%s\n' "$@" | awk '!x[$0]++'
 }
 
 # deurlify: %-decode input strings
 # REF: https://en.wikipedia.org/wiki/Percent-encoding
 # USAGE: deurlify <str> ...
-deurlify() {
+deurlify()
+{
   local s
   for s in "$@"
   do
@@ -174,7 +181,8 @@ declare -A max_xcode_versions=(
 
 # Generate integer version number
 # USAGE: int_ver X.Y...
-int_ver() {
+int_ver()
+{
   if [[ $1 =~ ([0-9]+)\.([0-9]+)\.([0-9]+) ]]
   then
     printf '%d%02d%02d' "${BASH_REMATCH[1]##0}" "${BASH_REMATCH[2]##0}" "${BASH_REMATCH[3]##0}"
@@ -187,19 +195,22 @@ int_ver() {
   fi
 }
 
-os_ver() {
+os_ver()
+{
   local v=${darwin_versions["$1"]}
   echo "${v:-999999}"
 }
 
-max_xcode_ver() {
+max_xcode_ver()
+{
   local v=${max_xcode_versions["$1"]}
   echo "${v:-999999}"
 }
 
 # os_name: Print Homebrew name of OS
 # USAGE: os_name
-os_name() {
+os_name()
+{
   case "$(uname -s)" in
     Darwin)
       case "$(sw_vers -productVersion)" in
@@ -249,7 +260,8 @@ declare -A b_cache=()
 shopt -s lastpipe extglob
 
 # formula_names <formula_spec>...
-formula_names() {
+formula_names()
+{
   local i
   for i in "$@"
   do
@@ -262,7 +274,8 @@ formula_names() {
 }
 
 # formula_path <formula>
-formula_path() {
+formula_path()
+{
   need_progs "${GNU_PREFIX}realpath"
   local fpath
   if [[ -e Aliases/$1 ]]
@@ -282,7 +295,8 @@ formula_path() {
 }
 
 # can_build <formula.rb>
-can_build() {
+can_build()
+{
   [[ -f $1 ]] || {
     warn "can_build: $1 not a file"
     b_cache+=(["${name}"]=1)
@@ -296,14 +310,16 @@ can_build() {
   [[ -n ${b_cache["${name}"]} ]] && return "${b_cache["${name}"]}"
 
   # First check for explicit block
-  grep -E "^${name}"$'\t' "${repo}/.settings/blocked" 2>/dev/null | while read -r _ drop; do
+  grep -E "^${name}"$'\t' "${repo}/.settings/blocked" 2>/dev/null | while read -r _ drop
+  do
     warn "Skipping ${name} because ${drop}"
     b_cache+=(["${name}"]=1)
     return 1
   done || true
 
   # Then check for disabled!
-  grep 'disable!' "$1" | while read -r _ f1 f2 _; do
+  grep 'disable!' "$1" | while read -r _ f1 f2 _
+  do
     if [[ ${f1} == "date:" && ${f2//[\",]/} < $(date +%Y-%m-d || true) ]]
     then
       warn "Skipping ${name} because :disabled"
@@ -378,20 +394,23 @@ can_build() {
 
 # cmd: Show command being run
 # USAGE: cmd <cmd> ...
-cmd() {
+cmd()
+{
   echo "${Tty_cyan}>>> $*${Tty_reset}" >&2
   command "$@"
 }
 
 # Check if formula needs rebottling
-needs_rebottling() {
+needs_rebottling()
+{
   # If no ${my_os}: or all: bottle spec...
   ! grep -Eq "sha256 .*(${my_os}|all):" "$@" ||
     # or it has a fake ${my_os} spec
     grep -Eq "sha256 .*${my_os}:.*\"${my_os_sha256}\"" "$@"
 }
 
-list_rebottling() {
+list_rebottling()
+{
   local f
   for f in "$@"
   do
@@ -400,13 +419,15 @@ list_rebottling() {
 }
 
 # remove_bottle_filter: Drop bottle block from stdin
-remove_bottle_filter() {
+remove_bottle_filter()
+{
   need_progs "${GNU_PREFIX}sed" "${GNU_PREFIX}cat"
   "${GNU_PREFIX}sed" '/^  bottle do/,/^  end/d' | "${GNU_PREFIX}cat" -s || true
 }
 
 # remove_bottle_block: Remove bottle block from formulae
-remove_bottle_block() {
+remove_bottle_block()
+{
   local f
   for f in "$@"
   do
@@ -417,12 +438,14 @@ remove_bottle_block() {
 
 # Replace existing bottle block with fake ${my_os} one
 # This is a hack to force `brew test-bot` to fail properly
-fake_bottle_filter() {
+fake_bottle_filter()
+{
   "${funcs_dir}"/reset-bottle OS="${my_os}" SHA="${my_os_sha256}" COMMENT="fake ${my_os}"
 }
 
 # fake_bottle_block: Reset bottle block to fake one
-fake_bottle_block() {
+fake_bottle_block()
+{
   local f
   for f in "$@"
   do
@@ -434,7 +457,8 @@ fake_bottle_block() {
 
 # cmd_retry: Retry Git command on failure
 # USAGE: cmd_retry [--tries=<n>] <cmd> <args>...
-cmd_retry() {
+cmd_retry()
+{
   need_progs timelimit
   local tries=5
   while true
@@ -459,7 +483,8 @@ cmd_retry() {
 
 # git_in: Run Git command in repo
 # USAGE: git_in <repo> <cmd> ...
-git_in() {
+git_in()
+{
   local repo=$1
   shift
   pushd "${repo}" >/dev/null || fatal "Can't cd to '${repo}'"
@@ -469,7 +494,8 @@ git_in() {
 
 # faketty: Run command with fake tty (optional logging)
 # USAGE: faketty [-f <log_file>] <cmd> ...
-faketty() {
+faketty()
+{
   # Create a temporary file for storing the status code
   local logfile=/dev/null tmp cmd err
   while true
@@ -518,7 +544,8 @@ faketty() {
 
 # append_unique: Append elements to array if they don't already exist
 # USAGE: append_unique <array_name> <element>...
-append_unique() {
+append_unique()
+{
   local -n a=$1
   shift
   local i n
