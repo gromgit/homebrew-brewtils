@@ -1,8 +1,8 @@
 class BoldBrew < Formula
   desc "Homebrew TUI manager"
   homepage "https://bold-brew.com"
-  url "https://github.com/Valkyrie00/bold-brew/archive/refs/tags/v2.3.2.tar.gz"
-  sha256 "2e22f351e9726128746a3f2f8591e9d1a2f525cbe1aca6b0af6a20f6f909faec"
+  url "https://github.com/Valkyrie00/bold-brew/archive/refs/tags/v2.4.0.tar.gz"
+  sha256 "17f131bdd89dd3e9c0d9b2477a1af005492086ca9d1e2eabfe17a7d354092249"
   license "MIT"
 
   bottle do
